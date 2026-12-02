@@ -1,24 +1,20 @@
-FROM ubuntu:24.04
+# Official dev container base: boots reliably in Codespaces, already has a
+# non-root 'vscode' user with passwordless sudo, git, curl, python3, zsh prompt.
+FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# All terminal tools used in the workshop, pre-installed so students
-# never wait on "apt install" during class.
-RUN apt-get update && apt-get install -y \
-    sudo git curl wget nano vim unzip ca-certificates \
-    python3 python3-pip python3-venv pipx \
-    nmap whatweb theharvester httrack steghide \
-    cmatrix sl hollywood \
-    tshark dnsutils net-tools iputils-ping whois \
+# Core workshop tools — must be present. Build fails loudly if any is missing.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    nmap whatweb httrack steghide \
+    tshark dnsutils net-tools iputils-ping whois unzip \
+    python3-pip python3-venv pipx \
     && rm -rf /var/lib/apt/lists/*
 
-# Non-root 'student' user with passwordless sudo (same for everyone)
-RUN useradd -m -s /bin/bash student \
-    && echo "student ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/student \
-    && chmod 0440 /etc/sudoers.d/student
+# Fun / optional tools — best effort, never break the build if one is unavailable.
+RUN apt-get update && \
+    (apt-get install -y --no-install-recommends theharvester cmatrix sl hollywood || true) && \
+    rm -rf /var/lib/apt/lists/*
 
-# Friendly welcome message in every terminal
+# Friendly welcome + rules banner in every terminal
 COPY motd.sh /etc/profile.d/99-hacklab.sh
-
-USER student
-WORKDIR /home/student

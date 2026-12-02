@@ -10,6 +10,5 @@
     "3000": { "label": "Juice Shop (practice target)" },
     "8080": { "label": "Web server / tool" },
     "4443": { "label": "Phishing demo link" }
-  },
-  "remoteUser": "student"
+  }
 }
